@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Painel de Memória</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #15151a;
+    --surface2: #1d1d24;
+    --border: #2a2a35;
+    --accent: #c8f135;
+    --accent2: #6c63ff;
+    --accent3: #ff6b6b;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --tag-bg: #1f1f2e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID NOISE BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,241,53,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,241,53,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 48px;
+    gap: 16px;
+  }
+
+  .header-left h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    color: var(--text);
+  }
+
+  .header-left h1 span {
+    color: var(--accent);
+  }
+
+  .header-left p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .header-badge {
+    background: var(--accent);
+    color: #0d0d0f;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    margin-top: 6px;
+  }
+
+  /* ADD BUTTON */
+  .btn-add {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #0d0d0f;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    margin-bottom: 32px;
+  }
+
+  .btn-add:hover {
+    background: #d9ff3f;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(200,241,53,0.25);
+  }
+
+  .btn-add .plus {
+    font-size: 18px;
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  /* SEARCH */
+  .search-bar {
+    position: relative;
+    margin-bottom: 32px;
+  }
+
+  .search-bar input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 14px 16px 14px 44px;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-bar input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,241,53,0.1);
+  }
+
+  .search-bar input::placeholder { color: var(--muted); }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    transition: all 0.2s;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 24px rgba(200,241,53,0.08);
+  }
+
+  .card-type {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+
+  .type-link { background: rgba(108,99,255,0.2); color: #a09bff; }
+  .type-senha { background: rgba(255,107,107,0.2); color: #ff9b9b; }
+  .type-prompt { background: rgba(200,241,53,0.2); color: var(--accent); }
+  .type-nota { background: rgba(255,200,80,0.2); color: #ffc850; }
+  .type-outro { background: rgba(100,200,200,0.2); color: #80e0e0; }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    word-break: break-word;
+  }
+
+  .card-content {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    word-break: break-word;
+    white-space: pre-wrap;
+    max-height: 120px;
+    overflow: hidden;
+    transition: max-height 0.3s;
+    position: relative;
+  }
+
+  .card-content.expanded {
+    max-height: 1000px;
+  }
+
+  .card-content:not(.expanded)::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 30px;
+    background: linear-gradient(transparent, var(--surface));
+  }
+
+  .card-expand {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    padding: 6px 0 0;
+    display: block;
+  }
+
+  .card-expand:hover { text-decoration: underline; }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-date {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-icon {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-icon.danger:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  /* COPY FLASH */
+  .copy-flash {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--accent);
+    color: #0d0d0f;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  .copy-flash.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state p { font-size: 13px; line-height: 1.8; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 500px;
+    transform: scale(0.95);
+    transition: transform 0.2s;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-overlay.open .modal {
+    transform: scale(1);
+  }
+
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+
+  .form-group select option { background: var(--surface2); }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,241,53,0.1);
+  }
+
+  .form-group textarea { min-height: 120px; }
+
+  .modal-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .btn-save {
+    flex: 1;
+    background: var(--accent);
+    color: #0d0d0f;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-save:hover { background: #d9ff3f; }
+
+  .btn-cancel {
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 13px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-cancel:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .stat strong {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-left">
+      <h1>Meu<br><span>Painel</span></h1>
+      <p>Tudo que você não quer esquecer</p>
+    </div>
+    <div class="header-badge">🧠 Memória</div>
+  </header>
+
+  <button class="btn-add" onclick="openModal()">
+    <span class="plus">+</span> Nova Entrada
+  </button>
+
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Buscar por título, conteúdo ou tipo..." oninput="renderCards()">
+  </div>
+
+  <div class="stats-bar" id="statsBar"></div>
+
+  <div class="cards-grid" id="cardsGrid"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">Nova Entrada</h2>
+
+    <div class="form-group">
+      <label>Tipo</label>
+      <select id="fType">
+        <option value="link">🔗 Link / URL</option>
+        <option value="senha">🔐 Senha / Acesso</option>
+        <option value="prompt">✨ Prompt de IA</option>
+        <option value="nota">📝 Nota Geral</option>
+        <option value="outro">🗂️ Outro</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Título</label>
+      <input type="text" id="fTitle" placeholder="Ex: Admin Gerador de Prompts">
+    </div>
+
+    <div class="form-group">
+      <label>Conteúdo / Detalhes</label>
+      <textarea id="fContent" placeholder="Cole o link, senha, prompt ou qualquer info importante aqui..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Anotação extra (opcional)</label>
+      <input type="text" id="fNote" placeholder="Ex: usuário: cassia, validade: 2025">
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-save" onclick="saveEntry()">Salvar</button>
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- COPY FLASH -->
+<div class="copy-flash" id="copyFlash">✓ Copiado!</div>
+
+<script>
+  let entries = JSON.parse(localStorage.getItem('painel_entries') || '[]');
+  let editingId = null;
+
+  // Pre-load with user's data
+  if (entries.length === 0) {
+    entries = [
+      {
+        id: Date.now() + 1,
+        type: 'link',
+        title: 'Gerador de Engenharia de Prompt',
+        content: 'https://cassiakelly995-lab.github.io/meu-app/adminv25.html',
+        note: 'senha: cassia 2025',
+        date: new Date().toISOString()
+      },
+      {
+        id: Date.now() + 2,
+        type: 'link',
+        title: 'Lexis Admin',
+        content: 'https://cassiakelly995-lab.github.io/analisedeprocesso/lexis_admin_PRONTO.html',
+        note: 'senha: LEXIS2024',
+        date: new Date().toISOString()
+      }
+    ];
+    save();
+  }
+
+  function save() {
+    localStorage.setItem('painel_entries', JSON.stringify(entries));
+  }
+
+  function openModal(id = null) {
+    editingId = id;
+    const overlay = document.getElementById('modalOverlay');
+    if (id) {
+      const entry = entries.find(e => e.id === id);
+      document.getElementById('modalTitle').textContent = 'Editar Entrada';
+      document.getElementById('fType').value = entry.type;
+      document.getElementById('fTitle').value = entry.title;
+      document.getElementById('fContent').value = entry.content;
+      document.getElementById('fNote').value = entry.note || '';
+    } else {
+      document.getElementById('modalTitle').textContent = 'Nova Entrada';
+      document.getElementById('fType').value = 'link';
+      document.getElementById('fTitle').value = '';
+      document.getElementById('fContent').value = '';
+      document.getElementById('fNote').value = '';
+    }
+    overlay.classList.add('open');
+    setTimeout(() => document.getElementById('fTitle').focus(), 100);
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    editingId = null;
+  }
+
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  function saveEntry() {
+    const type = document.getElementById('fType').value;
+    const title = document.getElementById('fTitle').value.trim();
+    const content = document.getElementById('fContent').value.trim();
+    const note = document.getElementById('fNote').value.trim();
+
+    if (!title || !content) {
+      alert('Preencha título e conteúdo!');
+      return;
+    }
+
+    if (editingId) {
+      const idx = entries.findIndex(e => e.id === editingId);
+      entries[idx] = { ...entries[idx], type, title, content, note };
+    } else {
+      entries.unshift({ id: Date.now(), type, title, content, note, date: new Date().toISOString() });
+    }
+
+    save();
+    closeModal();
+    renderCards();
+  }
+
+  function deleteEntry(id) {
+    if (!confirm('Excluir esta entrada?')) return;
+    entries = entries.filter(e => e.id !== id);
+    save();
+    renderCards();
+  }
+
+  function copyContent(content) {
+    navigator.clipboard.writeText(content).then(() => {
+      const flash = document.getElementById('copyFlash');
+      flash.classList.add('show');
+      setTimeout(() => flash.classList.remove('show'), 2000);
+    });
+  }
+
+  function toggleExpand(id) {
+    const el = document.getElementById('content_' + id);
+    const btn = document.getElementById('expand_' + id);
+    el.classList.toggle('expanded');
+    btn.textContent = el.classList.contains('expanded') ? '↑ ver menos' : '↓ ver mais';
+  }
+
+  const typeLabels = {
+    link: '🔗 Link',
+    senha: '🔐 Senha',
+    prompt: '✨ Prompt',
+    nota: '📝 Nota',
+    outro: '🗂️ Outro'
+  };
+
+  const typeColors = {
+    link: 'type-link',
+    senha: 'type-senha',
+    prompt: 'type-prompt',
+    nota: 'type-nota',
+    outro: 'type-outro'
+  };
+
+  function isURL(str) {
+    return str.startsWith('http://') || str.startsWith('https://');
+  }
+
+  function formatDate(iso) {
+    const d = new Date(iso);
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function renderCards() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = entries.filter(e =>
+      e.title.toLowerCase().includes(query) ||
+      e.content.toLowerCase().includes(query) ||
+      (e.note || '').toLowerCase().includes(query) ||
+      typeLabels[e.type].toLowerCase().includes(query)
+    );
+
+    // Stats
+    const counts = { link: 0, senha: 0, prompt: 0, nota: 0, outro: 0 };
+    entries.forEach(e => counts[e.type]++);
+    const dotColors = { link: '#a09bff', senha: '#ff9b9b', prompt: '#c8f135', nota: '#ffc850', outro: '#80e0e0' };
+    document.getElementById('statsBar').innerHTML = Object.entries(counts)
+      .filter(([_, n]) => n > 0)
+      .map(([t, n]) => `
+        <div class="stat">
+          <div class="stat-dot" style="background:${dotColors[t]}"></div>
+          <strong>${n}</strong> ${typeLabels[t]}
+        </div>
+      `).join('');
+
+    const grid = document.getElementById('cardsGrid');
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1">
+          <div class="icon">🗂️</div>
+          <p>${query ? 'Nenhum resultado encontrado.' : 'Nenhuma entrada ainda.<br>Clique em "+ Nova Entrada" para começar.'}</p>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(e => {
+      const contentHTML = isURL(e.content)
+        ? `<a href="${e.content}" target="_blank" style="color:var(--accent2);text-decoration:none;font-size:12px;word-break:break-all;">${e.content}</a>`
+        : e.content;
+
+      const isLong = e.content.length > 180;
+
+      return `
+        <div class="card">
+          <div class="card-type ${typeColors[e.type]}">${typeLabels[e.type]}</div>
+          <div class="card-title">${escHtml(e.title)}</div>
+          <div class="card-content" id="content_${e.id}">
+            ${isURL(e.content) ? contentHTML : escHtml(e.content)}
+            ${e.note ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);color:var(--muted);font-size:11px;">📌 ${escHtml(e.note)}</div>` : ''}
+          </div>
+          ${isLong ? `<button class="card-expand" id="expand_${e.id}" onclick="toggleExpand(${e.id})">↓ ver mais</button>` : ''}
+          <div class="card-footer">
+            <span class="card-date">${formatDate(e.date)}</span>
+            <div class="card-actions">
+              ${isURL(e.content) ? `<button class="btn-icon" onclick="window.open('${e.content}','_blank')" title="Abrir link">↗</button>` : ''}
+              <button class="btn-icon" onclick="copyContent(\`${e.content.replace(/`/g,'\\`')}\`)" title="Copiar">⎘</button>
+              <button class="btn-icon" onclick="openModal(${e.id})" title="Editar">✏</button>
+              <button class="btn-icon danger" onclick="deleteEntry(${e.id})" title="Excluir">✕</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Keyboard shortcut: N to open modal
+  document.addEventListener('keydown', e => {
+    if (e.key === 'n' && !['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) openModal();
+    if (e.key === 'Escape') closeModal();
+  });
+
+  renderCards();
+</script>
+</body>
+</html>
