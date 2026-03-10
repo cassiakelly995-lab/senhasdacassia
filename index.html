@@ -29,7 +29,6 @@
     overflow-x: hidden;
   }
 
-  /* GRID NOISE BACKGROUND */
   body::before {
     content: '';
     position: fixed;
@@ -50,7 +49,6 @@
     z-index: 1;
   }
 
-  /* HEADER */
   header {
     display: flex;
     align-items: flex-start;
@@ -68,9 +66,7 @@
     color: var(--text);
   }
 
-  .header-left h1 span {
-    color: var(--accent);
-  }
+  .header-left h1 span { color: var(--accent); }
 
   .header-left p {
     margin-top: 8px;
@@ -92,7 +88,6 @@
     margin-top: 6px;
   }
 
-  /* ADD BUTTON */
   .btn-add {
     display: flex;
     align-items: center;
@@ -117,13 +112,8 @@
     box-shadow: 0 8px 24px rgba(200,241,53,0.25);
   }
 
-  .btn-add .plus {
-    font-size: 18px;
-    font-weight: 300;
-    line-height: 1;
-  }
+  .btn-add .plus { font-size: 18px; font-weight: 300; line-height: 1; }
 
-  /* SEARCH */
   .search-bar {
     position: relative;
     margin-bottom: 32px;
@@ -159,14 +149,12 @@
     pointer-events: none;
   }
 
-  /* CARDS GRID */
   .cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 16px;
   }
 
-  /* CARD */
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -226,9 +214,7 @@
     position: relative;
   }
 
-  .card-content.expanded {
-    max-height: 1000px;
-  }
+  .card-content.expanded { max-height: 1000px; }
 
   .card-content:not(.expanded)::after {
     content: '';
@@ -262,15 +248,9 @@
     border-top: 1px solid var(--border);
   }
 
-  .card-date {
-    font-size: 10px;
-    color: var(--muted);
-  }
+  .card-date { font-size: 10px; color: var(--muted); }
 
-  .card-actions {
-    display: flex;
-    gap: 8px;
-  }
+  .card-actions { display: flex; gap: 8px; }
 
   .btn-icon {
     background: var(--surface2);
@@ -290,7 +270,6 @@
   .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
   .btn-icon.danger:hover { border-color: var(--accent3); color: var(--accent3); }
 
-  /* COPY FLASH */
   .copy-flash {
     position: fixed;
     bottom: 30px;
@@ -314,7 +293,6 @@
     transform: translateX(-50%) translateY(0);
   }
 
-  /* EMPTY STATE */
   .empty-state {
     text-align: center;
     padding: 80px 20px;
@@ -324,7 +302,6 @@
   .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
   .empty-state p { font-size: 13px; line-height: 1.8; }
 
-  /* MODAL */
   .modal-overlay {
     position: fixed;
     inset: 0;
@@ -358,9 +335,7 @@
     overflow-y: auto;
   }
 
-  .modal-overlay.open .modal {
-    transform: scale(1);
-  }
+  .modal-overlay.open .modal { transform: scale(1); }
 
   .modal h2 {
     font-family: 'Syne', sans-serif;
@@ -370,9 +345,7 @@
     color: var(--text);
   }
 
-  .form-group {
-    margin-bottom: 16px;
-  }
+  .form-group { margin-bottom: 16px; }
 
   .form-group label {
     display: block;
@@ -449,7 +422,6 @@
 
   .btn-cancel:hover { border-color: var(--accent3); color: var(--accent3); }
 
-  /* STATS BAR */
   .stats-bar {
     display: flex;
     gap: 20px;
@@ -477,7 +449,6 @@
     border-radius: 50%;
   }
 
-  /* SCROLLBAR */
   ::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
   ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
@@ -505,7 +476,6 @@
   </div>
 
   <div class="stats-bar" id="statsBar"></div>
-
   <div class="cards-grid" id="cardsGrid"></div>
 </div>
 
@@ -547,34 +517,49 @@
   </div>
 </div>
 
-<!-- COPY FLASH -->
 <div class="copy-flash" id="copyFlash">✓ Copiado!</div>
 
 <script>
   let entries = JSON.parse(localStorage.getItem('painel_entries') || '[]');
   let editingId = null;
 
-  // Pre-load with user's data
+  // Seed default entries — atualiza URL se o título já existir
+  const defaults = [
+    {
+      id: 1001,
+      type: 'link',
+      title: 'Gerador de Engenharia de Prompt',
+      content: 'https://cassiakelly995-lab.github.io/promptsgerador/adminv25.html',
+      note: 'senha: cassia 2025',
+      date: new Date().toISOString()
+    },
+    {
+      id: 1002,
+      type: 'link',
+      title: 'Lexis Admin',
+      content: 'https://cassiakelly995-lab.github.io/analisedeprocesso/lexis_admin_PRONTO.html',
+      note: 'senha: LEXIS2024',
+      date: new Date().toISOString()
+    }
+  ];
+
   if (entries.length === 0) {
-    entries = [
-      {
-        id: Date.now() + 1,
-        type: 'link',
-        title: 'Gerador de Engenharia de Prompt',
-        content: 'https://cassiakelly995-lab.github.io/meu-app/adminv25.html',
-        note: 'senha: cassia 2025',
-        date: new Date().toISOString()
-      },
-      {
-        id: Date.now() + 2,
-        type: 'link',
-        title: 'Lexis Admin',
-        content: 'https://cassiakelly995-lab.github.io/analisedeprocesso/lexis_admin_PRONTO.html',
-        note: 'senha: LEXIS2024',
-        date: new Date().toISOString()
-      }
-    ];
+    entries = defaults;
     save();
+  } else {
+    // Atualiza a URL do Gerador se já existir com a URL antiga
+    let changed = false;
+    entries = entries.map(e => {
+      if (
+        e.title === 'Gerador de Engenharia de Prompt' ||
+        (e.content && e.content.includes('meu-app/adminv25.html'))
+      ) {
+        changed = true;
+        return { ...e, content: 'https://cassiakelly995-lab.github.io/promptsgerador/adminv25.html' };
+      }
+      return e;
+    });
+    if (changed) save();
   }
 
   function save() {
@@ -690,7 +675,6 @@
       typeLabels[e.type].toLowerCase().includes(query)
     );
 
-    // Stats
     const counts = { link: 0, senha: 0, prompt: 0, nota: 0, outro: 0 };
     entries.forEach(e => counts[e.type]++);
     const dotColors = { link: '#a09bff', senha: '#ff9b9b', prompt: '#c8f135', nota: '#ffc850', outro: '#80e0e0' };
@@ -749,7 +733,6 @@
     return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
-  // Keyboard shortcut: N to open modal
   document.addEventListener('keydown', e => {
     if (e.key === 'n' && !['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) openModal();
     if (e.key === 'Escape') closeModal();
