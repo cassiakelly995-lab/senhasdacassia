@@ -523,7 +523,6 @@
   let entries = JSON.parse(localStorage.getItem('painel_entries') || '[]');
   let editingId = null;
 
-  // Seed default entries — atualiza URL se o título já existir
   const defaults = [
     {
       id: 1001,
@@ -540,6 +539,22 @@
       content: 'https://cassiakelly995-lab.github.io/analisedeprocesso/lexis_admin_PRONTO.html',
       note: 'senha: LEXIS2024',
       date: new Date().toISOString()
+    },
+    {
+      id: 1003,
+      type: 'link',
+      title: 'Biblioteca da Cassia — Prompts',
+      content: 'https://cassiakelly995-lab.github.io/BIBLIOTECADACASSIAPROMPTS/',
+      note: 'Biblioteca pessoal de prompts da Cassia',
+      date: new Date().toISOString()
+    },
+    {
+      id: 1004,
+      type: 'link',
+      title: 'Resposta de E-mail',
+      content: 'https://cassiakelly995-lab.github.io/respostaemail/',
+      note: 'Gerador de respostas de e-mail',
+      date: new Date().toISOString()
     }
   ];
 
@@ -547,8 +562,9 @@
     entries = defaults;
     save();
   } else {
-    // Atualiza a URL do Gerador se já existir com a URL antiga
     let changed = false;
+
+    // Atualiza URL do Gerador se antiga
     entries = entries.map(e => {
       if (
         e.title === 'Gerador de Engenharia de Prompt' ||
@@ -559,6 +575,39 @@
       }
       return e;
     });
+
+    // Adiciona Biblioteca da Cassia se ainda não existir
+    const jaTemBiblioteca = entries.some(e =>
+      e.content && e.content.includes('BIBLIOTECADACASSIAPROMPTS')
+    );
+    if (!jaTemBiblioteca) {
+      entries.push({
+        id: 1003,
+        type: 'link',
+        title: 'Biblioteca da Cassia — Prompts',
+        content: 'https://cassiakelly995-lab.github.io/BIBLIOTECADACASSIAPROMPTS/',
+        note: 'Biblioteca pessoal de prompts da Cassia',
+        date: new Date().toISOString()
+      });
+      changed = true;
+    }
+
+    // Adiciona Resposta de E-mail se ainda não existir
+    const jaTemEmail = entries.some(e =>
+      e.content && e.content.includes('respostaemail')
+    );
+    if (!jaTemEmail) {
+      entries.push({
+        id: 1004,
+        type: 'link',
+        title: 'Resposta de E-mail',
+        content: 'https://cassiakelly995-lab.github.io/respostaemail/',
+        note: 'Gerador de respostas de e-mail',
+        date: new Date().toISOString()
+      });
+      changed = true;
+    }
+
     if (changed) save();
   }
 
